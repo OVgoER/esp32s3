@@ -1,0 +1,2 @@
+source F:/ESP-IDFproject/esp32s3-sleep-ble/gdbinit/symbols
+source F:/ESP-IDFproject/esp32s3-sleep-ble/gdbinit/connect
