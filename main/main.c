@@ -73,6 +73,43 @@ static struct system_config config = {
     .config_version = 1,
     .checksum = 0
 };
+// ========== LED调度辅助：用于在运动指示(绿色1秒)后再切换到ACTIVE红色闪烁 ==========
+static esp_timer_handle_t s_active_led_delay_timer = NULL;
+
+static void active_led_delay_cb(void *arg)
+{
+    // 开启ACTIVE状态红色LED闪烁
+    led_indicator_show_active_state(&indicator);
+}
+
+static void schedule_active_led_after(uint32_t delay_ms)
+{
+    if (s_active_led_delay_timer == NULL) {
+        esp_timer_create_args_t targs = {
+            .callback = active_led_delay_cb,
+            .arg = NULL,
+            .name = "active_led_delay"
+        };
+        if (esp_timer_create(&targs, &s_active_led_delay_timer) != ESP_OK) {
+            // 回退：若定时器创建失败，则立即显示ACTIVE指示
+            led_indicator_show_active_state(&indicator);
+            return;
+        }
+    } else {
+        // 若已有在计时，先停止，重新计时
+        esp_timer_stop(s_active_led_delay_timer);
+    }
+    // 启动一次性定时器
+    esp_timer_start_once(s_active_led_delay_timer, delay_ms * 1000);
+}
+static void cancel_active_led_schedule(void)
+{
+    if (s_active_led_delay_timer) {
+        esp_timer_stop(s_active_led_delay_timer);
+    }
+}
+
+
 
 /**
  * @brief ESP-IDF环境验证
@@ -891,7 +928,7 @@ static void set_initial_state(void)
         DEBUG_LOGW(TAG, "设置初始状态失败: %d，使用默认状态", ret);
     } else {
         DEBUG_LOGI(TAG, "初始状态设置成功: %d", initial_state);
-        
+
         // 如果设置为ACTIVE状态，启动活动计时器
         if (initial_state == STATE_ACTIVE) {
             ret = state_machine_reset_active_timer(&sm);
@@ -905,7 +942,7 @@ static void set_initial_state(void)
 
     DEBUG_LOGI(TAG, "初始状态设置完成");
 }
-
+/*  */
 void app_main(void)
 {
     // 早期启动日志（使用ESP-IDF原生日志）
@@ -1123,14 +1160,15 @@ void app_main(void)
 
         // 处理BLE事件（确保ACTIVE状态能及时启动广播）
         handle_ble_events();
-        
+
         // 每10秒输出一次BLE状态调试信息
         static uint32_t last_ble_debug = 0;
         if (current_time - last_ble_debug > 10000) {
+            enum system_state current_state = state_machine_get_current_state(&sm);
             if (current_state == STATE_ACTIVE) {
-                bool is_advertising = ble_manager_is_advertising(&ble_mgr);
+                bool is_advertising = ble_mgr.is_advertising;
                 bool is_connected = ble_manager_is_connected(&ble_mgr);
-                ESP_LOGI(TAG, "🔵 [%02lu:%02lu:%02lu] BLE状态 - 广播:%s | 连接:%s", 
+                ESP_LOGI(TAG, "🔵 [%02lu:%02lu:%02lu] BLE状态 - 广播:%s | 连接:%s",
                          uptime_seconds / 3600, (uptime_seconds % 3600) / 60, uptime_seconds % 60,
                          is_advertising ? "是" : "否", is_connected ? "是" : "否");
             }
@@ -1273,13 +1311,19 @@ void app_main(void)
                     // 启动活动计时器
                     state_machine_reset_active_timer(&sm);
 
-                    // 显示活跃状态LED指示（红色LED闪烁 0.5秒周期）
-                    led_indicator_show_active_state(&indicator);
+                    // 延迟1秒后开始ACTIVE红色LED闪烁，确保绿色运动指示完整显示
+                    schedule_active_led_after(1000);
                 } else if (current_state == STATE_ACTIVE) {
-                    // 在ACTIVE状态下检测到运动，重置计时器
-                    ESP_LOGI(TAG, "🔄 [%02lu:%02lu:%02lu] ACTIVE状态运动检测 | 计时器重置",
+                    // 在ACTIVE状态下检测到运动：
+                    // 1) 重置12秒活动计时器
+                    // 2) 立即恢复100ms高频广播，并重置广播降级时序（3s→6s→9s）
+                    ESP_LOGI(TAG, "🔄 [%02lu:%02lu:%02lu] ACTIVE状态运动检测 | 重置计时器并恢复100ms高频广播",
                              uptime_seconds / 3600, (uptime_seconds % 3600) / 60, uptime_seconds % 60);
                     state_machine_process_event(&sm, EVENT_MOTION_DETECTED);
+
+                    // 立即恢复100ms间隔，随后重置广播阶段以重新开始降级时序
+                    ble_manager_update_advertising_interval(&ble_mgr, DEFAULT_ADV_INTERVAL_1);
+                    ble_manager_reset_advertising_phase(&ble_mgr);
                 }
 
                 // 显示当前加速度数据（仅在非DEEP_SLEEP状态）
@@ -1312,21 +1356,27 @@ void app_main(void)
 
             switch (current_state) {
                 case STATE_DEEP_SLEEP:
-                    // 进入深度睡眠状态，熄灭所有LED
+                    // 进入深度睡眠状态，先取消可能存在的红灯延时调度，熄灭所有LED
+                    cancel_active_led_schedule();
                     led_indicator_show_deep_sleep_state(&indicator);
                     ESP_LOGI(TAG, "💤 [%02lu:%02lu:%02lu] 已进入DEEP_SLEEP状态，所有LED已熄灭",
                              uptime_seconds / 3600, (uptime_seconds % 3600) / 60, uptime_seconds % 60);
                     break;
 
                 case STATE_ACTIVE:
-                    // 进入活跃状态，显示红色LED闪烁
-                    led_indicator_show_active_state(&indicator);
+                    // 进入活跃状态，红色LED闪烁：若从DEEP_SLEEP进入，延迟1秒以保留绿色提示
+                    if (last_state == STATE_DEEP_SLEEP) {
+                        schedule_active_led_after(1000);
+                    } else {
+                        led_indicator_show_active_state(&indicator);
+                    }
                     ESP_LOGI(TAG, "🔴 [%02lu:%02lu:%02lu] 已进入ACTIVE状态，红色LED闪烁 (0.5秒周期)",
                              uptime_seconds / 3600, (uptime_seconds % 3600) / 60, uptime_seconds % 60);
                     break;
 
                 case STATE_CONNECTED:
-                    // 进入连接状态，显示三色LED同步闪烁
+                    // 进入连接状态，取消可能存在的红灯延时调度，显示三色LED同步闪烁
+                    cancel_active_led_schedule();
                     led_indicator_show_connected_state(&indicator);
                     ESP_LOGI(TAG, "🔵 [%02lu:%02lu:%02lu] 已进入CONNECTED状态，三色LED同步闪烁 (1秒周期)",
                              uptime_seconds / 3600, (uptime_seconds % 3600) / 60, uptime_seconds % 60);
