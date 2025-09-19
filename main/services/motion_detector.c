@@ -90,9 +90,9 @@ int motion_detector_set_threshold(struct motion_detector *detector, enum system_
     // 更新本地配置
     detector->current_config.motion_threshold = new_threshold;
     
-    ESP_LOGI(TAG, "运动检测阈值已更新 - 状态:%s, 阈值:%d LSB (%.3fG@±4g)", 
-             state_name, new_threshold, (float)new_threshold * 4.0f / 256.0f);
-    
+    ESP_LOGI(TAG, "运动检测阈值已更新 - 状态:%s, 阈值:%d LSB (%.3fG@±4g)",
+             state_name, new_threshold, (float)new_threshold / 256.0f);
+
     return 0;
 }
 
@@ -194,7 +194,7 @@ int motion_detector_configure_parameters(struct motion_detector *detector,
     detector->current_config.motion_duration = duration;
 
     ESP_LOGI(TAG, "运动检测参数已更新 - 阈值:%d LSB (%.3fG@±4g), 持续时间:%dms", 
-             threshold, (float)threshold * 4.0f / 256.0f, duration);
+             threshold, (float)threshold / 256.0f, duration);
     
     return 0;
 }

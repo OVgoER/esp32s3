@@ -276,6 +276,9 @@ int ble_manager_start_advertising(struct ble_manager *ble_mgr)
     // 重置广播阶段
     ble_mgr->current_advertising_phase = 0;
 
+    // 确保初始阶段使用100ms广播间隔（adv_schedule[0]），满足0-3秒高频广播需求
+    ble_manager_update_advertising_interval(ble_mgr, adv_schedule[0].interval_ms);
+
     // 步骤1: 设置设备名称
     ESP_LOGI(TAG, "步骤1: 设置设备名称为 %s", BLE_DEVICE_NAME);
     esp_err_t ret = esp_ble_gap_set_device_name(BLE_DEVICE_NAME);

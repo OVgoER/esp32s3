@@ -15,5 +15,8 @@
     "--background-index",
     "--query-driver=F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32-elf-gcc.exe",
     "--compile-commands-dir=${workspaceFolder}\\build"
-  ]
+  ],
+  // "python.defaultInterpreterPath": "F:\\Espressif\\tools\\idf-python\\3.11.2\\python.exe",
+  // "python.terminal.activateEnvironment": false,
+  // "idf.useVirtualEnv": false
 }
