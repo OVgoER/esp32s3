@@ -23,15 +23,15 @@ static struct state_machine *g_state_machine = NULL;
 static const struct state_transition transitions[] = {
     // 从DEEP_SLEEP状态的转换
     {STATE_DEEP_SLEEP, EVENT_MOTION_DETECTED, STATE_ACTIVE, action_start_ble_advertising},
-    
+
     // 从ACTIVE状态的转换
     {STATE_ACTIVE, EVENT_BLE_CONNECTED, STATE_CONNECTED, action_stop_advertising},
     {STATE_ACTIVE, EVENT_TIMEOUT, STATE_DEEP_SLEEP, action_enter_deep_sleep},
     {STATE_ACTIVE, EVENT_MOTION_DETECTED, STATE_ACTIVE, action_reset_active_timer},
-    
+
     // 从CONNECTED状态的转换
     {STATE_CONNECTED, EVENT_BLE_DISCONNECTED, STATE_DEEP_SLEEP, action_enter_deep_sleep},
-    
+
     // 错误状态转换
     {STATE_ACTIVE, EVENT_ERROR_OCCURRED, STATE_ERROR, NULL},
     {STATE_CONNECTED, EVENT_ERROR_OCCURRED, STATE_ERROR, NULL},
@@ -83,7 +83,7 @@ static int execute_transition(struct state_machine *sm, const struct state_trans
         return -ERROR_MEMORY_ALLOCATION_FAILED;
     }
 
-    ESP_LOGI(TAG, "状态转换: %s -> %s (事件: %s)", 
+    ESP_LOGI(TAG, "状态转换: %s -> %s (事件: %s)",
              get_state_name(transition->from_state),
              get_state_name(transition->to_state),
              get_event_name(EVENT_MOTION_DETECTED)); // 这里应该传入实际事件
@@ -95,6 +95,11 @@ static int execute_transition(struct state_machine *sm, const struct state_trans
     // 执行转换动作
     if (transition->action) {
         transition->action();
+    }
+
+    // 立即应用状态相关的硬件配置（例如IMU阈值）
+    if (sm->on_state_changed) {
+        sm->on_state_changed(sm->current_state);
     }
 
     // 更新硬件配置
@@ -208,6 +213,7 @@ int state_machine_init(struct state_machine *sm, struct system_config *config)
     sm->active_timer = NULL;
     sm->reconnect_timer = NULL;
     sm->motion_count = 0;
+    sm->on_state_changed = NULL;
 
     // 创建活动计时器
     esp_timer_create_args_t active_timer_args = {
@@ -241,7 +247,7 @@ int state_machine_init(struct state_machine *sm, struct system_config *config)
 
     sm->is_initialized = true;
     ESP_LOGI(TAG, "状态机初始化成功 - 初始状态: %s", get_state_name(sm->current_state));
-    
+
     return 0;
 }
 
@@ -252,31 +258,31 @@ int state_machine_process_event(struct state_machine *sm, enum state_event event
         return -ERROR_MEMORY_ALLOCATION_FAILED;
     }
 
-    ESP_LOGI(TAG, "处理事件: %s (当前状态: %s)", 
+    ESP_LOGI(TAG, "处理事件: %s (当前状态: %s)",
              get_event_name(event), get_state_name(sm->current_state));
 
     // 查找匹配的状态转换
     for (int i = 0; i < transition_count; i++) {
         const struct state_transition *transition = &transitions[i];
-        
-        if (transition->from_state == sm->current_state && 
+
+        if (transition->from_state == sm->current_state &&
             transition->event == event) {
-            
+
             // 执行状态转换
             int ret = execute_transition(sm, transition);
             if (ret != 0) {
                 ESP_LOGE(TAG, "状态转换执行失败");
                 return ret;
             }
-            
+
             return 0;
         }
     }
 
     // 没有找到匹配的转换
-    ESP_LOGW(TAG, "未找到匹配的状态转换 - 状态: %s, 事件: %s", 
+    ESP_LOGW(TAG, "未找到匹配的状态转换 - 状态: %s, 事件: %s",
              get_state_name(sm->current_state), get_event_name(event));
-    
+
     return 0; // 不是错误，只是没有转换
 }
 
@@ -304,9 +310,21 @@ int state_machine_set_config(struct state_machine *sm, const struct system_confi
 
     sm->config = (struct system_config *)config;
     ESP_LOGI(TAG, "状态机配置已更新");
-    
+
     return 0;
 }
+
+int state_machine_set_state_change_callback(struct state_machine *sm, void (*cb)(enum system_state new_state))
+{
+    if (!sm || !sm->is_initialized) {
+        ESP_LOGE(TAG, "状态机未初始化");
+        return -ERROR_MEMORY_ALLOCATION_FAILED;
+    }
+    sm->on_state_changed = cb;
+    ESP_LOGI(TAG, "状态机状态变更回调已设置");
+    return 0;
+}
+
 
 int state_machine_force_state(struct state_machine *sm, enum system_state new_state)
 {
@@ -318,8 +336,13 @@ int state_machine_force_state(struct state_machine *sm, enum system_state new_st
     enum system_state old_state = sm->current_state;
     sm->current_state = new_state;
 
-    ESP_LOGI(TAG, "强制状态转换: %s -> %s", 
+    ESP_LOGI(TAG, "强制状态转换: %s -> %s",
              get_state_name(old_state), get_state_name(new_state));
+
+    // 立即调用状态变化回调（用于硬件阈值等的即时重配置）
+    if (sm->on_state_changed) {
+        sm->on_state_changed(sm->current_state);
+    }
 
     // 更新硬件配置
     int ret = update_hardware_configuration(sm);
@@ -428,7 +451,7 @@ int state_machine_get_active_remaining_time(const struct state_machine *sm)
 
     // 获取当前时间
     uint64_t current_time_us = esp_timer_get_time();
-    
+
     // 计算剩余时间（秒）
     if (remaining_us > current_time_us) {
         uint64_t remaining_seconds = (remaining_us - current_time_us) / 1000000;
@@ -443,7 +466,7 @@ int state_machine_get_active_remaining_time(const struct state_machine *sm)
 static void active_timer_callback(void *arg)
 {
     struct state_machine *sm = (struct state_machine *)arg;
-    
+
     if (!sm || !sm->is_initialized) {
         ESP_LOGE(TAG, "活动计时器回调: 状态机无效");
         return;
@@ -460,7 +483,7 @@ static void active_timer_callback(void *arg)
 static void reconnect_timer_callback(void *arg)
 {
     struct state_machine *sm = (struct state_machine *)arg;
-    
+
     if (!sm || !sm->is_initialized) {
         ESP_LOGE(TAG, "重连计时器回调: 状态机无效");
         return;

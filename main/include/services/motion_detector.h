@@ -63,8 +63,16 @@ int motion_detector_clear_interrupt_flag(struct motion_detector *detector);
  * @param duration 运动持续时间
  * @return 0成功，负数为错误代码
  */
-int motion_detector_configure_parameters(struct motion_detector *detector, 
+int motion_detector_configure_parameters(struct motion_detector *detector,
                                           uint8_t threshold, uint8_t duration);
+
+/**
+ * @brief 由加速度模值(LSB)计算归一化运动值
+ * @param mag_lsb 加速度模值(LSB)
+ * @return 归一化运动值 normalized_motion = mag_lsb / 800
+ */
+float motion_detector_normalize_magnitude_lsb(float mag_lsb);
+
 
 /**
  * @brief 获取当前运动数据

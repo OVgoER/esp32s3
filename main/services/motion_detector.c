@@ -24,16 +24,16 @@ int motion_detector_init(struct motion_detector *detector, struct mpu6050_driver
     }
 
     detector->mpu_drv = mpu_drv;
-    
-    // 初始化配置为Deep-sleep模式的高灵敏度设置
+
+    // 初始化配置（硬件阈值采用LSB，抽象阈值在服务/应用层比较）
     detector->current_config.accel_range = 4; // ±4g
-    detector->current_config.motion_threshold = DEEP_SLEEP_THRESHOLD;
+    detector->current_config.motion_threshold = HW_DEEP_SLEEP_MOT_THR_LSB; // hardware LSB threshold
     detector->current_config.motion_duration = MOTION_DURATION_MS;
     detector->current_config.gyro_enabled = false;
     detector->current_config.temp_enabled = false;
 
-    // 配置MPU6050运动检测参数
-    int ret = mpu6050_driver_configure_motion_detection(detector->mpu_drv, 
+    // 配置MPU6050运动检测参数（使用硬件阈值LSB）
+    int ret = mpu6050_driver_configure_motion_detection(detector->mpu_drv,
                                                         detector->current_config.motion_threshold,
                                                         detector->current_config.motion_duration);
     if (ret != 0) {
@@ -42,10 +42,10 @@ int motion_detector_init(struct motion_detector *detector, struct mpu6050_driver
     }
 
     detector->is_initialized = true;
-    ESP_LOGI(TAG, "运动检测器初始化成功 - 阈值:%d, 持续时间:%dms", 
-             detector->current_config.motion_threshold, 
+    ESP_LOGI(TAG, "运动检测器初始化成功 - 阈值:%d, 持续时间:%dms",
+             detector->current_config.motion_threshold,
              detector->current_config.motion_duration);
-    
+
     return 0;
 }
 
@@ -58,15 +58,15 @@ int motion_detector_set_threshold(struct motion_detector *detector, enum system_
 
     uint8_t new_threshold;
     const char *state_name;
-    
+
     switch (state) {
         case STATE_DEEP_SLEEP:
-            new_threshold = DEEP_SLEEP_THRESHOLD; // 高灵敏度 (77 LSB = 0.3G@±4g)
+            new_threshold = HW_DEEP_SLEEP_MOT_THR_LSB; // 硬件LSB阈值
             state_name = "DEEP_SLEEP";
             break;
         case STATE_ACTIVE:
         case STATE_CONNECTED:
-            new_threshold = ACTIVE_THRESHOLD; // 低灵敏度 (4 LSB = 0.015G@±4g)
+            new_threshold = HW_ACTIVE_MOT_THR_LSB; // 硬件LSB阈值
             state_name = (state == STATE_ACTIVE) ? "ACTIVE" : "CONNECTED";
             break;
         default:
@@ -89,7 +89,7 @@ int motion_detector_set_threshold(struct motion_detector *detector, enum system_
 
     // 更新本地配置
     detector->current_config.motion_threshold = new_threshold;
-    
+
     ESP_LOGI(TAG, "运动检测阈值已更新 - 状态:%s, 阈值:%d LSB (%.3fG@±4g)",
              state_name, new_threshold, (float)new_threshold / 256.0f);
 
@@ -138,7 +138,7 @@ bool motion_detector_is_motion_detected(struct motion_detector *detector)
     }
 
     bool motion_detected = mpu6050_driver_is_motion_detected(detector->mpu_drv);
-    
+
     if (motion_detected) {
         ESP_LOGI(TAG, "检测到运动 - 当前阈值:%d LSB", detector->current_config.motion_threshold);
     }
@@ -163,7 +163,7 @@ int motion_detector_clear_interrupt_flag(struct motion_detector *detector)
     return 0;
 }
 
-int motion_detector_configure_parameters(struct motion_detector *detector, 
+int motion_detector_configure_parameters(struct motion_detector *detector,
                                           uint8_t threshold, uint8_t duration)
 {
     if (!detector || !detector->is_initialized) {
@@ -193,11 +193,18 @@ int motion_detector_configure_parameters(struct motion_detector *detector,
     detector->current_config.motion_threshold = threshold;
     detector->current_config.motion_duration = duration;
 
-    ESP_LOGI(TAG, "运动检测参数已更新 - 阈值:%d LSB (%.3fG@±4g), 持续时间:%dms", 
+    ESP_LOGI(TAG, "运动检测参数已更新 - 阈值:%d LSB (%.3fG@±4g), 持续时间:%dms",
              threshold, (float)threshold / 256.0f, duration);
-    
+
     return 0;
 }
+
+// 归一化辅助：由模值(LSB)得到normalized_motion（抽象单位）
+float motion_detector_normalize_magnitude_lsb(float mag_lsb)
+{
+    return mag_lsb / 800.0f;
+}
+
 
 int motion_detector_get_motion_data(struct motion_detector *detector, int16_t accel_data[3])
 {
@@ -218,12 +225,12 @@ int motion_detector_get_motion_data(struct motion_detector *detector, int16_t ac
     }
 
     // 计算运动幅度（简单的向量长度）
-    float magnitude = sqrtf((float)(accel_data[0] * accel_data[0] + 
-                                   accel_data[1] * accel_data[1] + 
+    float magnitude = sqrtf((float)(accel_data[0] * accel_data[0] +
+                                   accel_data[1] * accel_data[1] +
                                    accel_data[2] * accel_data[2]));
-    
-    ESP_LOGD(TAG, "运动数据 - X:%d, Y:%d, Z:%d, 幅度:%.2f", 
+
+    ESP_LOGD(TAG, "运动数据 - X:%d, Y:%d, Z:%d, 幅度:%.2f",
              accel_data[0], accel_data[1], accel_data[2], magnitude);
-    
+
     return 0;
 }

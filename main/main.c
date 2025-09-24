@@ -20,30 +20,14 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include <string.h>
+#include <math.h>
+
 
 static const char *TAG = "ESP32S3_IMU_SENSOR";
 
 // RTC保存变量
 RTC_DATA_ATTR uint32_t boot_count = 0;
 RTC_DATA_ATTR uint32_t motion_count = 0;
-
-// 外部测试函数声明
-extern int test_i2c_mpu6050_drivers(void);
-extern int test_motion_detector_service(void);
-extern int test_gpio_led_drivers(void);
-extern int test_power_manager_service(void);
-extern int test_state_machine_service(void);
-extern int test_ble_manager_service(void);
-extern int test_config_manager_service(void);
-extern int run_active_ble_broadcast_test(void);
-extern int run_ble_init_failure_tests(void);
-extern int run_device_status_check_and_fix(void);
-extern int run_debug_service_tests(void);
-extern int run_system_integration_tests(void);
-extern int run_functional_verification_tests(void);
-extern int run_performance_benchmark_tests(void);
-extern int run_stability_tests(void);
-extern int run_final_system_verification(void);
 
 // 系统组件实例
 static struct i2c_driver i2c_drv = {0};
@@ -107,6 +91,16 @@ static void cancel_active_led_schedule(void)
     if (s_active_led_delay_timer) {
         esp_timer_stop(s_active_led_delay_timer);
     }
+}
+
+
+// 状态变化回调：在进入新状态时立即应用IMU阈值（相对加速度阈值）
+static void on_state_changed_apply_motion_threshold(enum system_state new_state)
+{
+    // 使用硬件运动检测中断，依据状态切换阈值：
+    // - DEEP_SLEEP: 高阈值（硬件上限约~1.0G，原需求2G受限于MPU6050寄存器范围，已夹紧至最大）
+    // - ACTIVE/CONNECTED: 低阈值（~0.01G，四舍五入至最近的LSB）
+    motion_detector_set_threshold(&detector, new_state);
 }
 
 
@@ -282,268 +276,6 @@ static int system_init(void)
     LOG_STATE_CHANGE(STATE_ERROR, STATE_DEEP_SLEEP, "系统初始化完成");
 
     return 0;
-}
-
-/**
- * @brief 运行系统测试
- */
-static int run_system_tests(void)
-{
-    int test_result;
-    int total_tests = 0;
-    int passed_tests = 0;
-
-    DEBUG_LOGI(TAG, "=== 开始系统测试套件 ===");
-
-    // 1. 运行调试服务测试
-    DEBUG_LOGI(TAG, "开始调试服务测试...");
-    test_result = run_debug_service_tests();
-    total_tests++;
-    if (test_result == 0) {
-        DEBUG_LOGI(TAG, "✅ 调试服务测试全部通过！");
-        passed_tests++;
-    } else {
-        LOG_ERROR(ERROR_CONFIG_INVALID, "调试服务测试失败");
-        DEBUG_LOGE(TAG, "❌ 调试服务测试失败，错误代码: %d", test_result);
-    }
-
-    // 喂狗
-    debug_service_feed_watchdog();
-
-    // 2. 运行I2C和MPU6050驱动测试
-    DEBUG_LOGI(TAG, "开始硬件驱动测试...");
-    test_result = test_i2c_mpu6050_drivers();
-    total_tests++;
-    if (test_result == 0) {
-        DEBUG_LOGI(TAG, "✅ 硬件驱动测试全部通过！");
-        passed_tests++;
-    } else {
-        LOG_ERROR(ERROR_I2C_INIT_FAILED, "硬件驱动测试失败");
-        DEBUG_LOGE(TAG, "❌ 硬件驱动测试失败，错误代码: %d", test_result);
-        DEBUG_LOGE(TAG, "请检查硬件连接：");
-        DEBUG_LOGE(TAG, "  - I2C SDA: GPIO%d", I2C_SDA_PIN);
-        DEBUG_LOGE(TAG, "  - I2C SCL: GPIO%d", I2C_SCL_PIN);
-        DEBUG_LOGE(TAG, "  - MPU6050 INT: GPIO%d", MPU6050_INT_PIN);
-    }
-
-    // 3. 运行运动检测服务测试
-    DEBUG_LOGI(TAG, "开始运动检测服务测试...");
-    test_result = test_motion_detector_service();
-    total_tests++;
-    if (test_result == 0) {
-        DEBUG_LOGI(TAG, "✅ 运动检测服务测试全部通过！");
-        passed_tests++;
-    } else {
-        LOG_ERROR(ERROR_MPU6050_NOT_FOUND, "运动检测服务测试失败");
-        DEBUG_LOGE(TAG, "❌ 运动检测服务测试失败，错误代码: %d", test_result);
-    }
-
-    // 喂狗
-    debug_service_feed_watchdog();
-
-    // 4. 运行GPIO和LED驱动测试
-    DEBUG_LOGI(TAG, "开始GPIO和LED驱动测试...");
-    test_result = test_gpio_led_drivers();
-    total_tests++;
-    if (test_result == 0) {
-        DEBUG_LOGI(TAG, "✅ GPIO和LED驱动测试全部通过！");
-        passed_tests++;
-    } else {
-        LOG_ERROR(ERROR_INTERRUPT_CONFIG_FAILED, "GPIO和LED驱动测试失败");
-        DEBUG_LOGE(TAG, "❌ GPIO和LED驱动测试失败，错误代码: %d", test_result);
-    }
-
-    // 5. 运行电源管理服务测试
-    DEBUG_LOGI(TAG, "开始电源管理服务测试...");
-    test_result = test_power_manager_service();
-    total_tests++;
-    if (test_result == 0) {
-        DEBUG_LOGI(TAG, "✅ 电源管理服务测试全部通过！");
-        passed_tests++;
-    } else {
-        LOG_ERROR(ERROR_POWER_MANAGEMENT_FAILED, "电源管理服务测试失败");
-        DEBUG_LOGE(TAG, "❌ 电源管理服务测试失败，错误代码: %d", test_result);
-    }
-
-    // 6. 运行状态机服务测试
-    DEBUG_LOGI(TAG, "开始状态机服务测试...");
-    test_result = test_state_machine_service();
-    total_tests++;
-    if (test_result == 0) {
-        DEBUG_LOGI(TAG, "✅ 状态机服务测试全部通过！");
-        passed_tests++;
-    } else {
-        LOG_ERROR(ERROR_CONFIG_INVALID, "状态机服务测试失败");
-        DEBUG_LOGE(TAG, "❌ 状态机服务测试失败，错误代码: %d", test_result);
-    }
-
-    // 喂狗
-    debug_service_feed_watchdog();
-
-    // 7. 运行BLE管理器服务测试
-    DEBUG_LOGI(TAG, "开始BLE管理器服务测试...");
-    test_result = test_ble_manager_service();
-    total_tests++;
-    if (test_result == 0) {
-        DEBUG_LOGI(TAG, "✅ BLE管理器服务测试全部通过！");
-        passed_tests++;
-    } else {
-        LOG_ERROR(ERROR_BLE_INIT_FAILED, "BLE管理器服务测试失败");
-        DEBUG_LOGE(TAG, "❌ BLE管理器服务测试失败，错误代码: %d", test_result);
-    }
-
-    // 8. 运行配置管理器服务测试
-    DEBUG_LOGI(TAG, "开始配置管理器服务测试...");
-    test_result = test_config_manager_service();
-    total_tests++;
-    if (test_result == 0) {
-        DEBUG_LOGI(TAG, "✅ 配置管理器服务测试全部通过！");
-        passed_tests++;
-    } else {
-        LOG_ERROR(ERROR_NVS_INIT_FAILED, "配置管理器服务测试失败");
-        DEBUG_LOGE(TAG, "❌ 配置管理器服务测试失败，错误代码: %d", test_result);
-    }
-
-    // 喂狗
-    debug_service_feed_watchdog();
-
-    // 9. 运行ACTIVE状态BLE广播测试
-    DEBUG_LOGI(TAG, "开始ACTIVE状态BLE广播测试...");
-    test_result = run_active_ble_broadcast_test();
-    total_tests++;
-    if (test_result == 0) {
-        DEBUG_LOGI(TAG, "✅ ACTIVE状态BLE广播测试全部通过！");
-        passed_tests++;
-    } else {
-        LOG_ERROR(ERROR_BLE_INIT_FAILED, "ACTIVE状态BLE广播测试失败");
-        DEBUG_LOGE(TAG, "❌ ACTIVE状态BLE广播测试失败，发现 %d 个问题", test_result);
-    }
-
-    // 测试结果汇总
-    DEBUG_LOGI(TAG, "=== 系统测试套件完成 ===");
-    DEBUG_LOGI(TAG, "总测试数: %d", total_tests);
-    DEBUG_LOGI(TAG, "通过测试: %d", passed_tests);
-    DEBUG_LOGI(TAG, "失败测试: %d", total_tests - passed_tests);
-    DEBUG_LOGI(TAG, "通过率: %.1f%%", (float)passed_tests / total_tests * 100.0f);
-
-    if (passed_tests == total_tests) {
-        DEBUG_LOGI(TAG, "🎉 所有测试通过！");
-        return 0;
-    } else {
-        DEBUG_LOGW(TAG, "⚠️  部分测试失败，但系统继续运行");
-        return total_tests - passed_tests;  // 返回失败测试数量
-    }
-}
-
-/**
- * @brief 演示系统功能
- */
-static void demonstrate_system_functionality(void)
-{
-    DEBUG_LOGI(TAG, "🚀 开始系统功能演示");
-
-    // 显示初始化成功指示
-    led_indicator_show_init_success(&indicator);
-    vTaskDelay(pdMS_TO_TICKS(2500));
-
-    // 检查唤醒原因
-    esp_sleep_wakeup_cause_t wakeup_cause = power_manager_get_wakeup_cause();
-    DEBUG_LOGI(TAG, "系统唤醒原因: %d", wakeup_cause);
-
-    // 记录系统状态
-    struct system_status status = {
-        .current_state = state_machine_get_current_state(&sm),
-        .uptime_seconds = esp_timer_get_time() / 1000000,
-        .deep_sleep_count = boot_count,
-        .motion_detect_count = motion_count,
-        .ble_connect_count = 0,
-        .battery_percentage = 85,  // 模拟电池电量
-        .battery_voltage_mv = 3700,
-        .last_wakeup_cause = wakeup_cause
-    };
-    debug_log_system_status(&status);
-
-    // 演示运动检测
-    DEBUG_LOGI(TAG, "演示运动检测功能...");
-    motion_detector_enable_interrupt(&detector);
-
-    // 读取当前加速度数据
-    int16_t accel_data[3];
-    int ret = motion_detector_get_motion_data(&detector, accel_data);
-    if (ret == 0) {
-        DEBUG_LOGI(TAG, "当前加速度数据 - X:%d, Y:%d, Z:%d",
-                   accel_data[0], accel_data[1], accel_data[2]);
-    } else {
-        LOG_ERROR(ERROR_MPU6050_NOT_FOUND, "读取加速度数据失败");
-    }
-
-    // 喂狗
-    debug_service_feed_watchdog();
-
-    // 演示状态机转换
-    DEBUG_LOGI(TAG, "演示状态机转换...");
-    enum system_state current_state = state_machine_get_current_state(&sm);
-    DEBUG_LOGI(TAG, "当前状态: %d", current_state);
-
-    // 模拟运动检测事件
-    led_indicator_show_motion_detected(&indicator);
-    LOG_STATE_CHANGE(current_state, STATE_ACTIVE, "运动检测触发");
-    state_machine_process_event(&sm, EVENT_MOTION_DETECTED);
-    enum system_state new_state = state_machine_get_current_state(&sm);
-    DEBUG_LOGI(TAG, "运动检测后状态: %d", new_state);
-    vTaskDelay(pdMS_TO_TICKS(1500));
-
-    // 演示活跃状态
-    led_indicator_show_active_state(&indicator);
-    DEBUG_LOGI(TAG, "系统进入活跃状态，开始广播...");
-
-    // 执行系统健康检查
-    int health_score = debug_service_comprehensive_health_check();
-    DEBUG_LOGI(TAG, "系统健康评分: %d/100", health_score);
-
-    vTaskDelay(pdMS_TO_TICKS(3000));
-
-    // 演示错误处理机制
-    DEBUG_LOGI(TAG, "演示错误处理机制...");
-    error_handler_log_error(error_hdl, ERROR_I2C_INIT_FAILED, "演示错误恢复");
-    vTaskDelay(pdMS_TO_TICKS(1000));
-
-    // 停止LED指示
-    led_indicator_stop_all(&indicator);
-
-    // 最终系统健康检查
-    debug_service_feed_watchdog();
-    debug_service_monitor_memory_usage();
-    debug_service_monitor_task_status();
-    debug_service_monitor_cpu_usage();
-
-    DEBUG_LOGI(TAG, "✨ 系统功能演示完成");
-    DEBUG_LOGI(TAG, "");
-    DEBUG_LOGI(TAG, "🎯 ESP32S3智能IMU传感器已准备就绪！");
-    DEBUG_LOGI(TAG, "");
-    DEBUG_LOGI(TAG, "系统特性:");
-    DEBUG_LOGI(TAG, "  ✓ 智能三状态管理 (DEEP_SLEEP/ACTIVE/CONNECTED)");
-    DEBUG_LOGI(TAG, "  ✓ 双阈值运动检测 (77 LSB / 4 LSB)");
-    DEBUG_LOGI(TAG, "  ✓ 超低功耗深度睡眠");
-    DEBUG_LOGI(TAG, "  ✓ LED状态指示系统");
-    DEBUG_LOGI(TAG, "  ✓ 完整的错误处理机制");
-    DEBUG_LOGI(TAG, "  ✓ 系统监控和看门狗保护");
-    DEBUG_LOGI(TAG, "  ✓ 调试服务和日志系统");
-    DEBUG_LOGI(TAG, "");
-    DEBUG_LOGI(TAG, "硬件配置:");
-    DEBUG_LOGI(TAG, "  • I2C: SDA=GPIO%d, SCL=GPIO%d", I2C_SDA_PIN, I2C_SCL_PIN);
-    DEBUG_LOGI(TAG, "  • 中断: GPIO%d (RTC GPIO)", MPU6050_INT_PIN);
-    DEBUG_LOGI(TAG, "  • LED: 绿色=GPIO%d, 黄色=GPIO%d, 红色=GPIO%d",
-               LED_STATUS_PIN, LED_BLE_PIN, LED_ERROR_PIN);
-    DEBUG_LOGI(TAG, "");
-    DEBUG_LOGI(TAG, "调试信息:");
-    DEBUG_LOGI(TAG, "  • 启动次数: %lu", boot_count);
-    DEBUG_LOGI(TAG, "  • 运动检测次数: %lu", motion_count);
-    DEBUG_LOGI(TAG, "  • 系统运行时间: %llu秒", esp_timer_get_time() / 1000000);
-    DEBUG_LOGI(TAG, "  • 空闲堆内存: %d字节", esp_get_free_heap_size());
-    DEBUG_LOGI(TAG, "");
-    DEBUG_LOGI(TAG, "注意: 在实际应用中，系统会在演示完成后进入深度睡眠模式");
-    DEBUG_LOGI(TAG, "      等待MPU6050运动中断唤醒");
 }
 
 /**
@@ -1088,6 +820,9 @@ void app_main(void)
 
     // 喂狗
     debug_service_feed_watchdog();
+    // 设置状态机回调：在进入新状态时立即更新IMU硬件阈值
+    state_machine_set_state_change_callback(&sm, on_state_changed_apply_motion_threshold);
+
     ESP_LOGI(TAG, "🐕 看门狗已喂食");
 
     // 13. BLE管理器初始化
@@ -1234,7 +969,14 @@ void app_main(void)
                 if (ret == 0) {
                     ESP_LOGI(TAG, "📈 当前加速度数据 - X:%d, Y:%d, Z:%d",
                              accel_data[0], accel_data[1], accel_data[2]);
+                    float ax = (float)accel_data[0];
+                    float ay = (float)accel_data[1];
+                    float az = (float)accel_data[2];
+                    float mag_lsb = sqrtf(ax * ax + ay * ay + az * az);
+                    float mag_g = mag_lsb / 8192.0f; // ±4g -> 8192 LSB/g
+                    ESP_LOGI(TAG, "📊 当前加速度模值 - LSB: %.2f, G值: %.3f", mag_lsb, mag_g);
                 }
+
 
                 last_status_report = current_time;
             }
@@ -1270,6 +1012,7 @@ void app_main(void)
                     int16_t delta_y = abs(accel_data[1] - last_accel_data[1]);
                     int16_t delta_z = abs(accel_data[2] - last_accel_data[2]);
 
+
                     // 软件运动检测阈值（更敏感）
                     const int16_t software_threshold = 500; // 约0.12G变化
 
@@ -1280,6 +1023,15 @@ void app_main(void)
                                      uptime_seconds / 3600, (uptime_seconds % 3600) / 60, uptime_seconds % 60,
                                      delta_x, delta_y, delta_z);
                         }
+                            {
+                                float ax = (float)accel_data[0];
+                                float ay = (float)accel_data[1];
+                                float az = (float)accel_data[2];
+                                float mag_lsb = sqrtf(ax * ax + ay * ay + az * az);
+                                float mag_g = mag_lsb / 8192.0f; // ±4g -> 8192 LSB/g
+                                ESP_LOGI(TAG, "📊 软件运动检测加速度模值 - LSB: %.2f, G值: %.3f", mag_lsb, mag_g);
+                            }
+
                         motion_detected = true;
                         motion_count++;
                     }
@@ -1302,35 +1054,43 @@ void app_main(void)
                                         (current_state == STATE_ACTIVE) ? "ACTIVE" :
                                         (current_state == STATE_CONNECTED) ? "CONNECTED" : "ERROR";
 
-                if (current_state == STATE_DEEP_SLEEP) {
-                    // 从DEEP_SLEEP状态唤醒时输出状态转换信息
-                    ESP_LOGI(TAG, "🔄 [%02lu:%02lu:%02lu] 状态转换: %s -> ACTIVE | 运动中断唤醒",
-                             uptime_seconds / 3600, (uptime_seconds % 3600) / 60, uptime_seconds % 60, state_name);
-                    state_machine_process_event(&sm, EVENT_MOTION_DETECTED);
+                // 计算当前模值（使用刚刚读取的accel_data），并在非DEEP_SLEEP时打印
+                if (ret == 0) {
+                    float ax = (float)accel_data[0];
+                    float ay = (float)accel_data[1];
+                    float az = (float)accel_data[2];
+                    float mag_lsb = sqrtf(ax * ax + ay * ay + az * az);
+                    float mag_g = mag_lsb / 8192.0f; // ±4g -> 8192 LSB/g
+                    if (current_state != STATE_DEEP_SLEEP) {
+                        ESP_LOGI(TAG, "� [%02lu:%02lu:%02lu] 运动时加速度数据 - X:%d, Y:%d, Z:%d",
+                                 uptime_seconds / 3600, (uptime_seconds % 3600) / 60, uptime_seconds % 60,
+                                 accel_data[0], accel_data[1], accel_data[2]);
+                        ESP_LOGI(TAG, "📊 运动时加速度模值 - LSB: %.2f, G值: %.3f", mag_lsb, mag_g);
+                    }
 
-                    // 启动活动计时器
-                    state_machine_reset_active_timer(&sm);
+                    // 使用服务层归一化公式：normalized_motion = mag_lsb / 800
+                    float normalized_motion = motion_detector_normalize_magnitude_lsb(mag_lsb);
 
-                    // 延迟1秒后开始ACTIVE红色LED闪烁，确保绿色运动指示完整显示
-                    schedule_active_led_after(1000);
-                } else if (current_state == STATE_ACTIVE) {
-                    // 在ACTIVE状态下检测到运动：
-                    // 1) 重置12秒活动计时器
-                    // 2) 立即恢复100ms高频广播，并重置广播降级时序（3s→6s→9s）
-                    ESP_LOGI(TAG, "🔄 [%02lu:%02lu:%02lu] ACTIVE状态运动检测 | 重置计时器并恢复100ms高频广播",
-                             uptime_seconds / 3600, (uptime_seconds % 3600) / 60, uptime_seconds % 60);
-                    state_machine_process_event(&sm, EVENT_MOTION_DETECTED);
-
-                    // 立即恢复100ms间隔，随后重置广播阶段以重新开始降级时序
-                    ble_manager_update_advertising_interval(&ble_mgr, DEFAULT_ADV_INTERVAL_1);
-                    ble_manager_reset_advertising_phase(&ble_mgr);
-                }
-
-                // 显示当前加速度数据（仅在非DEEP_SLEEP状态）
-                if (ret == 0 && current_state != STATE_DEEP_SLEEP) {
-                    ESP_LOGI(TAG, "📈 [%02lu:%02lu:%02lu] 运动时加速度数据 - X:%d, Y:%d, Z:%d",
-                             uptime_seconds / 3600, (uptime_seconds % 3600) / 60, uptime_seconds % 60,
-                             accel_data[0], accel_data[1], accel_data[2]);
+                    // 基于抽象阈值的比较逻辑
+                    if (current_state == STATE_DEEP_SLEEP) {
+                        if (normalized_motion > DEEP_SLEEP_THRESHOLD) {
+                            ESP_LOGI(TAG, "🔄 [%02lu:%02lu:%02lu] 状态转换: %s -> ACTIVE | 归一化%.2f>阈值(%d)",
+                                     uptime_seconds / 3600, (uptime_seconds % 3600) / 60, uptime_seconds % 60,
+                                     state_name, normalized_motion, DEEP_SLEEP_THRESHOLD);
+                            state_machine_process_event(&sm, EVENT_MOTION_DETECTED);
+                            state_machine_reset_active_timer(&sm);
+                            schedule_active_led_after(1000);
+                        }
+                    } else if (current_state == STATE_ACTIVE) {
+                        if (normalized_motion > ACTIVE_THRESHOLD && normalized_motion < DEEP_SLEEP_THRESHOLD) {
+                            ESP_LOGI(TAG, "� [%02lu:%02lu:%02lu] ACTIVE状态运动检测 | 10<归一化(%.2f)<30 -> 重置计时器并恢复100ms广播",
+                                     uptime_seconds / 3600, (uptime_seconds % 3600) / 60, uptime_seconds % 60,
+                                     normalized_motion);
+                            state_machine_process_event(&sm, EVENT_MOTION_DETECTED);
+                            ble_manager_update_advertising_interval(&ble_mgr, DEFAULT_ADV_INTERVAL_1);
+                            ble_manager_reset_advertising_phase(&ble_mgr);
+                        }
+                    }
                 }
             }
 

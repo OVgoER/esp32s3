@@ -22,6 +22,8 @@ struct state_machine {
     esp_timer_handle_t active_timer;
     esp_timer_handle_t reconnect_timer;
     uint32_t motion_count;
+    // Callback invoked immediately on state entry for hardware reconfiguration (e.g., IMU thresholds)
+    void (*on_state_changed)(enum system_state new_state);
     bool is_initialized;
 };
 
@@ -56,6 +58,14 @@ enum system_state state_machine_get_current_state(const struct state_machine *sm
  * @return 0成功，负数为错误代码
  */
 int state_machine_set_config(struct state_machine *sm, const struct system_config *config);
+
+/**
+ * @brief 设置状态变化回调，在状态进入时立即调用
+ * @param sm 状态机结构指针
+ * @param cb 回调函数，参数为新状态
+ * @return 0成功，负数为错误代码
+ */
+int state_machine_set_state_change_callback(struct state_machine *sm, void (*cb)(enum system_state new_state));
 
 /**
  * @brief 强制设置状态

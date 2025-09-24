@@ -52,10 +52,14 @@ typedef enum state_event system_event;
 #define MPU6050_INT_STATUS     0x3A
 #define MPU6050_MOT_DETECT_CTRL 0x69
 
-// 运动检测阈值
-#define DEEP_SLEEP_THRESHOLD    77  // 0.3G@±4g
-#define ACTIVE_THRESHOLD        4   // 0.015G@±4g
+// 运动检测阈值（抽象单位，用于归一化后比较，不直接写入硬件寄存器）
+#define DEEP_SLEEP_THRESHOLD    30  // 抽象阈值: normalized_motion = mag_lsb / 800，与此比较
+#define ACTIVE_THRESHOLD        10  // 抽象阈值
 #define MOTION_DURATION_MS      15  // 运动持续时间
+
+// 硬件阈值（LSB，写入MPU6050寄存器用）
+#define HW_DEEP_SLEEP_MOT_THR_LSB 255 // 约~1.0G（硬件上限）
+#define HW_ACTIVE_MOT_THR_LSB     3   // 约~0.012G（较高灵敏度）
 
 // ================ 错误代码定义 ================
 enum system_error {
@@ -142,8 +146,8 @@ enum ble_command {
 };
 
 // ================ 默认配置值 ================
-#define DEFAULT_DEEP_SLEEP_THRESHOLD    77
-#define DEFAULT_ACTIVE_THRESHOLD        4
+#define DEFAULT_DEEP_SLEEP_THRESHOLD    30   // 抽象单位
+#define DEFAULT_ACTIVE_THRESHOLD        10   // 抽象单位
 #define DEFAULT_MOTION_DURATION         15
 #define DEFAULT_ACTIVE_TIMEOUT          12000  // 12秒
 #define DEFAULT_RECONNECT_WINDOW        5000   // 5秒

@@ -9,7 +9,7 @@ static const char *TAG = "MPU6050_DRIVER";
 #define MPU6050_DEVICE_ID           0x68
 #define MPU6050_PWR_MGMT_1_RESET    0x80
 #define MPU6050_PWR_MGMT_1_WAKE     0x00
-#define MPU6050_ACCEL_CONFIG_4G     0x08  // ±4g量程 (AFS_SEL=1)
+#define MPU6050_ACCEL_CONFIG_4G     0x09  // ±4g量程 (AFS_SEL=1) + DHPF=5Hz 高通，用于相对加速度/忽略重力
 #define MPU6050_INT_PIN_CFG_LOW     0x80  // 低电平有效
 #define MPU6050_INT_ENABLE_MOT      0x40  // 运动中断使能
 #define MPU6050_MOT_DETECT_CTRL_XYZ 0x15  // XYZ三轴检测
@@ -114,7 +114,7 @@ int mpu6050_driver_init(struct mpu6050_driver *driver, struct i2c_driver *i2c_dr
 
     // 初始化配置结构
     driver->current_config.accel_range = 4; // ±4g
-    driver->current_config.motion_threshold = DEEP_SLEEP_THRESHOLD;
+    driver->current_config.motion_threshold = HW_DEEP_SLEEP_MOT_THR_LSB; // hardware LSB threshold for deep sleep
     driver->current_config.motion_duration = MOTION_DURATION_MS;
     driver->current_config.gyro_enabled = false;
     driver->current_config.temp_enabled = false;
@@ -324,11 +324,11 @@ int mpu6050_driver_set_threshold_for_state(struct mpu6050_driver *driver, enum s
     
     switch (state) {
         case STATE_DEEP_SLEEP:
-            threshold = DEEP_SLEEP_THRESHOLD; // 高灵敏度
+            threshold = HW_DEEP_SLEEP_MOT_THR_LSB; // hardware LSB
             break;
         case STATE_ACTIVE:
         case STATE_CONNECTED:
-            threshold = ACTIVE_THRESHOLD; // 低灵敏度
+            threshold = HW_ACTIVE_MOT_THR_LSB; // hardware LSB
             break;
         default:
             ESP_LOGE(TAG, "无效的系统状态: %d", state);
