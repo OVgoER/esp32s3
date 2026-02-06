@@ -115,7 +115,7 @@ static int init_bluetooth_controller(void)
     // 初始化蓝牙控制器配置
     esp_bt_controller_config_t bt_cfg = BT_CONTROLLER_INIT_CONFIG_DEFAULT();
     
-    // 针对ESP32S3优化配置 - 使用默认配置即可
+    // 针对ESP32C3优化配置 - 使用默认配置即可
     
     ret = esp_bt_controller_init(&bt_cfg);
     if (ret != ESP_OK) {

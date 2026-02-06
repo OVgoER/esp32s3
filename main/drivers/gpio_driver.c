@@ -2,7 +2,7 @@
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "driver/rtc_io.h"
+#include "driver/gpio.h"
 
 static const char *TAG = "GPIO_DRIVER";
 
@@ -57,32 +57,8 @@ static int setup_interrupt_pin(struct gpio_driver *driver)
         ESP_LOGE(TAG, "配置中断引脚GPIO%d失败", MPU6050_INT_PIN);
         return ret;
     }
-
-    // 配置为RTC GPIO以支持深度睡眠唤醒
-    if (rtc_gpio_is_valid_gpio(MPU6050_INT_PIN)) {
-        ret = rtc_gpio_init(MPU6050_INT_PIN);
-        if (ret != ESP_OK) {
-            ESP_LOGE(TAG, "初始化RTC GPIO%d失败: %s", MPU6050_INT_PIN, esp_err_to_name(ret));
-            return -ERROR_INTERRUPT_CONFIG_FAILED;
-        }
-
-        ret = rtc_gpio_set_direction(MPU6050_INT_PIN, RTC_GPIO_MODE_INPUT_ONLY);
-        if (ret != ESP_OK) {
-            ESP_LOGE(TAG, "设置RTC GPIO%d方向失败: %s", MPU6050_INT_PIN, esp_err_to_name(ret));
-            return -ERROR_INTERRUPT_CONFIG_FAILED;
-        }
-
-        ret = rtc_gpio_pullup_en(MPU6050_INT_PIN);
-        if (ret != ESP_OK) {
-            ESP_LOGE(TAG, "启用RTC GPIO%d上拉失败: %s", MPU6050_INT_PIN, esp_err_to_name(ret));
-            return -ERROR_INTERRUPT_CONFIG_FAILED;
-        }
-
-        ESP_LOGI(TAG, "RTC GPIO%d配置完成，支持深度睡眠唤醒", MPU6050_INT_PIN);
-    } else {
-        ESP_LOGE(TAG, "GPIO%d不是有效的RTC GPIO", MPU6050_INT_PIN);
-        return -ERROR_INTERRUPT_CONFIG_FAILED;
-    }
+    // 对于 ESP32-C3：使用普通 GPIO（输入 + 上拉）并由 power_manager 在需要时启用 GPIO 唤醒
+    ESP_LOGI(TAG, "中断引脚GPIO%d配置为普通GPIO（输入、上拉、下降沿中断）", MPU6050_INT_PIN);
 
     ESP_LOGI(TAG, "中断引脚GPIO%d配置完成", MPU6050_INT_PIN);
     return 0;

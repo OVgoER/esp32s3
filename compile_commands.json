@@ -1,0 +1,98 @@
+[
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/esp32s3/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/deprecated_include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -fdiagnostics-color=always -o esp-idf\\xtensa\\CMakeFiles\\__idf_xtensa.dir\\eri.c.obj -c F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\xtensa\\eri.c",
+  "file": "F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\xtensa\\eri.c",
+  "output": "esp-idf\\xtensa\\CMakeFiles\\__idf_xtensa.dir\\eri.c.obj"
+},
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/esp32s3/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/deprecated_include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -fdiagnostics-color=always -o esp-idf\\xtensa\\CMakeFiles\\__idf_xtensa.dir\\xt_trax.c.obj -c F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\xtensa\\xt_trax.c",
+  "file": "F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\xtensa\\xt_trax.c",
+  "output": "esp-idf\\xtensa\\CMakeFiles\\__idf_xtensa.dir\\xt_trax.c.obj"
+},
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/esp32s3/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/deprecated_include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -o esp-idf\\xtensa\\CMakeFiles\\__idf_xtensa.dir\\xtensa_context.S.obj -c F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\xtensa\\xtensa_context.S",
+  "file": "F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\xtensa\\xtensa_context.S",
+  "output": "esp-idf\\xtensa\\CMakeFiles\\__idf_xtensa.dir\\xtensa_context.S.obj"
+},
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/esp32s3/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/deprecated_include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -o esp-idf\\xtensa\\CMakeFiles\\__idf_xtensa.dir\\xtensa_intr_asm.S.obj -c F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\xtensa\\xtensa_intr_asm.S",
+  "file": "F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\xtensa\\xtensa_intr_asm.S",
+  "output": "esp-idf\\xtensa\\CMakeFiles\\__idf_xtensa.dir\\xtensa_intr_asm.S.obj"
+},
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/esp32s3/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/deprecated_include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -fdiagnostics-color=always -o esp-idf\\xtensa\\CMakeFiles\\__idf_xtensa.dir\\xtensa_intr.c.obj -c F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\xtensa\\xtensa_intr.c",
+  "file": "F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\xtensa\\xtensa_intr.c",
+  "output": "esp-idf\\xtensa\\CMakeFiles\\__idf_xtensa.dir\\xtensa_intr.c.obj"
+},
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/esp32s3/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/xtensa/deprecated_include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -o esp-idf\\xtensa\\CMakeFiles\\__idf_xtensa.dir\\xtensa_vectors.S.obj -c F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\xtensa\\xtensa_vectors.S",
+  "file": "F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\xtensa\\xtensa_vectors.S",
+  "output": "esp-idf\\xtensa\\CMakeFiles\\__idf_xtensa.dir\\xtensa_vectors.S.obj"
+},
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/esp_driver_gpio/include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -fdiagnostics-color=always -o esp-idf\\esp_driver_gpio\\CMakeFiles\\__idf_esp_driver_gpio.dir\\src\\gpio.c.obj -c F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_driver_gpio\\src\\gpio.c",
+  "file": "F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_driver_gpio\\src\\gpio.c",
+  "output": "esp-idf\\esp_driver_gpio\\CMakeFiles\\__idf_esp_driver_gpio.dir\\src\\gpio.c.obj"
+},
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/esp_driver_gpio/include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -fdiagnostics-color=always -o esp-idf\\esp_driver_gpio\\CMakeFiles\\__idf_esp_driver_gpio.dir\\src\\gpio_glitch_filter_ops.c.obj -c F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_driver_gpio\\src\\gpio_glitch_filter_ops.c",
+  "file": "F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_driver_gpio\\src\\gpio_glitch_filter_ops.c",
+  "output": "esp-idf\\esp_driver_gpio\\CMakeFiles\\__idf_esp_driver_gpio.dir\\src\\gpio_glitch_filter_ops.c.obj"
+},
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/esp_driver_gpio/include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -fdiagnostics-color=always -o esp-idf\\esp_driver_gpio\\CMakeFiles\\__idf_esp_driver_gpio.dir\\src\\rtc_io.c.obj -c F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_driver_gpio\\src\\rtc_io.c",
+  "file": "F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_driver_gpio\\src\\rtc_io.c",
+  "output": "esp-idf\\esp_driver_gpio\\CMakeFiles\\__idf_esp_driver_gpio.dir\\src\\rtc_io.c.obj"
+},
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/esp_driver_gpio/include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -fdiagnostics-color=always -o esp-idf\\esp_driver_gpio\\CMakeFiles\\__idf_esp_driver_gpio.dir\\src\\dedic_gpio.c.obj -c F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_driver_gpio\\src\\dedic_gpio.c",
+  "file": "F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_driver_gpio\\src\\dedic_gpio.c",
+  "output": "esp-idf\\esp_driver_gpio\\CMakeFiles\\__idf_esp_driver_gpio.dir\\src\\dedic_gpio.c.obj"
+},
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/esp_driver_gpio/include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -fdiagnostics-color=always -o esp-idf\\esp_driver_gpio\\CMakeFiles\\__idf_esp_driver_gpio.dir\\src\\gpio_pin_glitch_filter.c.obj -c F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_driver_gpio\\src\\gpio_pin_glitch_filter.c",
+  "file": "F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_driver_gpio\\src\\gpio_pin_glitch_filter.c",
+  "output": "esp-idf\\esp_driver_gpio\\CMakeFiles\\__idf_esp_driver_gpio.dir\\src\\gpio_pin_glitch_filter.c.obj"
+},
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/esp_pm/include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -fdiagnostics-color=always -o esp-idf\\esp_pm\\CMakeFiles\\__idf_esp_pm.dir\\pm_locks.c.obj -c F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_pm\\pm_locks.c",
+  "file": "F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_pm\\pm_locks.c",
+  "output": "esp-idf\\esp_pm\\CMakeFiles\\__idf_esp_pm.dir\\pm_locks.c.obj"
+},
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/esp_pm/include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -fdiagnostics-color=always -o esp-idf\\esp_pm\\CMakeFiles\\__idf_esp_pm.dir\\pm_trace.c.obj -c F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_pm\\pm_trace.c",
+  "file": "F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_pm\\pm_trace.c",
+  "output": "esp-idf\\esp_pm\\CMakeFiles\\__idf_esp_pm.dir\\pm_trace.c.obj"
+},
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/esp_pm/include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -fdiagnostics-color=always -o esp-idf\\esp_pm\\CMakeFiles\\__idf_esp_pm.dir\\pm_impl.c.obj -c F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_pm\\pm_impl.c",
+  "file": "F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\esp_pm\\pm_impl.c",
+  "output": "esp-idf\\esp_pm\\CMakeFiles\\__idf_esp_pm.dir\\pm_impl.c.obj"
+},
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/mbedtls/port/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/mbedtls/mbedtls/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/mbedtls/mbedtls/library -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/mbedtls/esp_crt_bundle/include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -fdiagnostics-color=always -o esp-idf\\mbedtls\\CMakeFiles\\__idf_mbedtls.dir\\esp_crt_bundle\\esp_crt_bundle.c.obj -c F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\mbedtls\\esp_crt_bundle\\esp_crt_bundle.c",
+  "file": "F:\\Espressif\\frameworks\\esp-idf-v5.5.1\\components\\mbedtls\\esp_crt_bundle\\esp_crt_bundle.c",
+  "output": "esp-idf\\mbedtls\\CMakeFiles\\__idf_mbedtls.dir\\esp_crt_bundle\\esp_crt_bundle.c.obj"
+},
+{
+  "directory": "F:/ESP-IDFproject/esp32s3-sleep-ble",
+  "command": "F:\\Espressif\\tools\\xtensa-esp-elf\\esp-14.2.0_20241119\\xtensa-esp-elf\\bin\\xtensa-esp32s3-elf-gcc.exe -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/mbedtls/port/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/mbedtls/mbedtls/include -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/mbedtls/mbedtls/library -IF:/Espressif/frameworks/esp-idf-v5.5.1/components/mbedtls/esp_crt_bundle/include -IF:/ESP-IDFproject/esp32s3-sleep-ble/config -o esp-idf\\mbedtls\\CMakeFiles\\__idf_mbedtls.dir\\__\\__\\x509_crt_bundle.S.obj -c F:\\ESP-IDFproject\\esp32s3-sleep-ble\\x509_crt_bundle.S",
+  "file": "F:\\ESP-IDFproject\\esp32s3-sleep-ble\\x509_crt_bundle.S",
+  "output": "esp-idf\\mbedtls\\CMakeFiles\\__idf_mbedtls.dir\\__\\__\\x509_crt_bundle.S.obj"
+}
+]

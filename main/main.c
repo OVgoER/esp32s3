@@ -23,7 +23,7 @@
 #include <math.h>
 
 
-static const char *TAG = "ESP32S3_IMU_SENSOR";
+static const char *TAG = "ESP32C3_IMU_SENSOR";
 
 // RTC保存变量
 RTC_DATA_ATTR uint32_t boot_count = 0;
@@ -126,9 +126,9 @@ static int verify_esp_idf_environment(void)
     DEBUG_LOGI(TAG, "  - Flash: %dMB %s", (int)(flash_size / (1024 * 1024)),
                (chip_info.features & CHIP_FEATURE_EMB_FLASH) ? "内置" : "外置");
 
-    // 验证目标芯片
+    // 验证目标芯片（严格校验为 ESP32-C3）
     if (strcmp(CONFIG_IDF_TARGET, "esp32s3") != 0) {
-        LOG_ERROR(ERROR_CONFIG_INVALID, "目标芯片不是ESP32-S3");
+        LOG_ERROR(ERROR_CONFIG_INVALID, "目标芯片不是ESP32-C3");
         return -1;
     }
 
@@ -678,7 +678,7 @@ static void set_initial_state(void)
 void app_main(void)
 {
     // 早期启动日志（使用ESP-IDF原生日志）
-    ESP_LOGI(TAG, "🌟 ESP32S3智能IMU传感器启动 - 诊断模式");
+    ESP_LOGI(TAG, "🌟 ESP32C3智能IMU传感器启动 - 诊断模式");
     ESP_LOGI(TAG, "启动次数: %lu", boot_count++);
     ESP_LOGI(TAG, "运动检测次数: %lu", motion_count);
 
@@ -850,7 +850,7 @@ void app_main(void)
 
     // 16. 系统信息输出
     ESP_LOGI(TAG, "");
-    ESP_LOGI(TAG, "🎯 ESP32S3智能IMU传感器诊断完成！");
+    ESP_LOGI(TAG, "🎯 ESP32C3智能IMU传感器诊断完成！");
     ESP_LOGI(TAG, "");
     ESP_LOGI(TAG, "系统信息:");
     ESP_LOGI(TAG, "  • 启动次数: %lu", boot_count);

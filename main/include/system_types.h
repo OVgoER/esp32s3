@@ -28,7 +28,7 @@ typedef enum state_event system_event;
 
 // ================ 硬件配置定义 ================
 // GPIO引脚定义
-#define MPU6050_INT_PIN        4    // MPU6050中断引脚 (RTC GPIO)
+#define MPU6050_INT_PIN        4    // MPU6050 中断引脚（普通 GPIO，需支持 GPIO 唤醒）
 #define LED_STATUS_PIN         15   // 状态LED (绿色)
 #define LED_BLE_PIN            16   // BLE LED (黄色)  
 #define LED_ERROR_PIN          17   // 错误LED (红色)
@@ -53,8 +53,8 @@ typedef enum state_event system_event;
 #define MPU6050_MOT_DETECT_CTRL 0x69
 
 // 运动检测阈值（抽象单位，用于归一化后比较，不直接写入硬件寄存器）
-#define DEEP_SLEEP_THRESHOLD    30  // 抽象阈值: normalized_motion = mag_lsb / 800，与此比较
-#define ACTIVE_THRESHOLD        10  // 抽象阈值
+#define DEEP_SLEEP_THRESHOLD     13 // 抽象阈值: normalized_motion = mag_lsb / 800，与此比较
+#define ACTIVE_THRESHOLD        5  // 抽象阈值
 #define MOTION_DURATION_MS      15  // 运动持续时间
 
 // 硬件阈值（LSB，写入MPU6050寄存器用）
@@ -133,7 +133,7 @@ struct system_status {
 #define STATUS_CHAR_UUID      "6E400004-B5A3-F393-E0A9-E50E24DCCA9E"
 #define CONTROL_CHAR_UUID     "6E400005-B5A3-F393-E0A9-E50E24DCCA9E"
 
-#define BLE_DEVICE_NAME "ESP32S3_IMU_SENSOR"
+#define BLE_DEVICE_NAME "ESP32C3_IMU_SENSOR"
 
 // BLE命令类型
 enum ble_command {
@@ -146,8 +146,8 @@ enum ble_command {
 };
 
 // ================ 默认配置值 ================
-#define DEFAULT_DEEP_SLEEP_THRESHOLD    30   // 抽象单位
-#define DEFAULT_ACTIVE_THRESHOLD        10   // 抽象单位
+#define DEFAULT_DEEP_SLEEP_THRESHOLD    15   // 抽象单位
+#define DEFAULT_ACTIVE_THRESHOLD        3   // 抽象单位
 #define DEFAULT_MOTION_DURATION         15
 #define DEFAULT_ACTIVE_TIMEOUT          12000  // 12秒
 #define DEFAULT_RECONNECT_WINDOW        5000   // 5秒
